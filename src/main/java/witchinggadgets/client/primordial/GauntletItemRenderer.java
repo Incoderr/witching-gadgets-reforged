@@ -2,6 +2,8 @@ package witchinggadgets.client.primordial;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -26,16 +28,30 @@ import witchinggadgets.primordial.PrimordialGauntletItem;
 
 @EventBusSubscriber(modid = WitchingGadgets.MODID, value = Dist.CLIENT)
 public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
-    private static final Identifier MODEL = WitchingGadgets.id("obj/primordial_gauntlet.obj");
+    private static final Identifier MODEL = WitchingGadgets.id("obj/gauntlet.obj");
     private static final Identifier BRACELET = WitchingGadgets.id("textures/models/primordialbracelet.png");
     private static final Identifier RUNES = WitchingGadgets.id("textures/gui/bracelet.png");
     private static final Identifier WHITE = WitchingGadgets.id("textures/models/white.png");
-    private static final float OVERLAY_SCALE = 1.004F;
+    private static final float RUNE_SCALE = 1.004F;
+    private static final float FINGER_SCALE = 1.01F;
+    private static final float[][] JOINTS = {
+        {0.09375F, 0.625F, 0.0833167F},
+        {0.09375F, 0.625F, -0.0913815F},
+        {0.03125F, 0.625F, -0.0913815F},
+        {-0.03125F, 0.625F, -0.0913815F},
+        {-0.09375F, 0.625F, -0.0913815F},
+    };
     private static final String[] FINGERS = {"Thumb", "Index", "Middle", "Ring", "Pinky"};
     private static final int[][] OVERLAY = {
         {93, 25, 79}, {103, 39, 90}, {113, 52, 100}, {123, 67, 111}, {132, 80, 122}, {141, 94, 132}, {152, 108, 142}, {161, 122, 153},
         {171, 135, 164}, {161, 122, 153}, {152, 108, 142}, {141, 94, 132}, {132, 80, 122}, {123, 67, 111}, {113, 52, 100}, {103, 39, 90},
     };
+
+    private final boolean node;
+
+    private GauntletItemRenderer(boolean node) {
+        this.node = node;
+    }
 
     @Override
     public @Nullable ItemStack extractArgument(ItemStack stack) {
@@ -47,9 +63,9 @@ public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
         collector.submitCustomGeometry(poseStack, TcRenderTypes.entityCutoutNoCull(texture), (pose, buffer) -> obj.renderPart(name, pose, buffer, color, light));
     }
 
-    private static void overlay(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, String name, int color, int light) {
+    private static void overlay(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, String name, float scale, int color, int light) {
         poseStack.pushPose();
-        poseStack.scale(OVERLAY_SCALE, OVERLAY_SCALE, OVERLAY_SCALE);
+        poseStack.scale(scale, scale, scale);
         part(collector, poseStack, texture, name, color, light);
         poseStack.popPose();
     }
@@ -63,7 +79,25 @@ public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.1F, 0.5F);
         submitGlove(stack, poseStack, collector, lightCoords);
+        if (node && stack != null) {
+            submitFacingNode(stack, poseStack, collector);
+        }
         poseStack.popPose();
+    }
+
+    private static void submitFacingNode(ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        Vector3f center = poseStack.last().pose().transformPosition(0.0F, 0.675F, 0.0F, new Vector3f());
+        Vector3f size = poseStack.last().pose().getScale(new Vector3f());
+        PoseStack facing = new PoseStack();
+        facing.translate(center.x(), center.y(), center.z());
+        facing.rotate(minecraft.gameRenderer.mainCamera().rotation());
+        facing.rotateDegrees(Axis.YP, 180.0F);
+        facing.scale(size.x(), size.y(), size.x());
+        GauntletHandRenderer.submitNode(stack, facing, collector, minecraft.player.tickCount);
     }
 
     public static void submitArm(Identifier skin, PoseStack poseStack, SubmitNodeCollector collector, int light) {
@@ -134,18 +168,21 @@ public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
         part(collector, poseStack, BRACELET, "Guard_Hand_05", grey, lightCoords);
         int[] overlay = OVERLAY[ticks % 32 / 2];
         for (int f = 0; f < FINGERS.length; f++) {
+            poseStack.pushPose();
+            poseStack.translate(JOINTS[f][0], JOINTS[f][1], JOINTS[f][2]);
             part(collector, poseStack, BRACELET, "Finger_" + FINGERS[f] + "_f" + f, 0xFFFFFFFF, lightCoords);
-            overlay(collector, poseStack, BRACELET, "Finger_" + FINGERS[f] + "_Overlay_f" + f + "_1", rgb(overlay[0], overlay[1], overlay[2]), lightCoords);
+            overlay(collector, poseStack, BRACELET, "Finger_" + FINGERS[f] + "_Overlay_f" + f + "_1", FINGER_SCALE, rgb(overlay[0], overlay[1], overlay[2]), lightCoords);
+            poseStack.popPose();
         }
         float rune = ticks % 32 + 1;
         if (rune > 15) {
             rune = 16 - (rune - 16);
         }
         int runeLevel = Math.max(0, Math.min(255, (int) (rune * 0.2F * 255)));
-        overlay(collector, poseStack, RUNES, "Runes_06", rgb(runeLevel, runeLevel, runeLevel), lightCoords);
+        overlay(collector, poseStack, RUNES, "Runes_06", RUNE_SCALE, rgb(runeLevel, runeLevel, runeLevel), lightCoords);
         if (stack != null) {
             NonNullList<ItemStack> gems = PrimordialGauntletItem.gems(stack);
-            for (int g = 1; g <= 3; g++) {
+            for (int g = 0; g < gems.size(); g++) {
                 ItemStack gem = gems.get(g);
                 Aspect aspect = InfusedGemItem.aspect(gem);
                 if (gem.isEmpty() || aspect == null) {
@@ -153,16 +190,16 @@ public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
                 }
                 int color = aspect.getColor();
                 int divisor = gem.isDamaged() ? 2 : 1;
-                part(collector, poseStack, WHITE, "Gem0" + g + "_0" + g, rgb((color >> 16 & 255) / divisor, (color >> 8 & 255) / divisor, (color & 255) / divisor), lightCoords);
+                part(collector, poseStack, WHITE, "Gem0" + g + "_oval0" + g, rgb((color >> 16 & 255) / divisor, (color >> 8 & 255) / divisor, (color & 255) / divisor), lightCoords);
             }
         }
     }
 
     @Override
     public void getExtents(Consumer<Vector3fc> output) {
-        for (float x : new float[] {0.0F, 1.0F}) {
-            for (float y : new float[] {0.0F, 1.0F}) {
-                for (float z : new float[] {0.0F, 1.0F}) {
+        for (float x : new float[] {0.3254F, 0.6338F}) {
+            for (float y : new float[] {0.475F, 0.9076F}) {
+                for (float z : new float[] {0.3459F, 0.6594F}) {
                     output.accept(new Vector3f(x, y, z));
                 }
             }
@@ -174,12 +211,12 @@ public class GauntletItemRenderer implements SpecialModelRenderer<ItemStack> {
         event.register(WitchingGadgets.id("primordial_gauntlet"), Unbaked.MAP_CODEC);
     }
 
-    public record Unbaked() implements SpecialModelRenderer.Unbaked<ItemStack> {
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
+    public record Unbaked(boolean node) implements SpecialModelRenderer.Unbaked<ItemStack> {
+        public static final MapCodec<Unbaked> MAP_CODEC = Codec.BOOL.optionalFieldOf("node", false).xmap(Unbaked::new, Unbaked::node);
 
         @Override
         public GauntletItemRenderer bake(BakingContext context) {
-            return new GauntletItemRenderer();
+            return new GauntletItemRenderer(node);
         }
 
         @Override

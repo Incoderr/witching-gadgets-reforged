@@ -1,9 +1,31 @@
 {
   "model": {
-    "type": "minecraft:special",
-    "base": "witchinggadgets:item/primordial_gauntlet",
-    "model": {
-      "type": "witchinggadgets:primordial_gauntlet"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "thirdperson_righthand",
+          "thirdperson_lefthand",
+          "ground"
+        ],
+        "model": {
+          "type": "minecraft:special",
+          "base": "witchinggadgets:item/primordial_gauntlet",
+          "model": {
+            "type": "witchinggadgets:primordial_gauntlet",
+            "node": true
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "witchinggadgets:item/primordial_gauntlet",
+      "model": {
+        "type": "witchinggadgets:primordial_gauntlet",
+        "node": false
+      }
     }
   }
 }
