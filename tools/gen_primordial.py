@@ -48,11 +48,11 @@ def generate(ctx):
         "parent": "minecraft:item/generated",
         "textures": {"particle": "witchinggadgets:item/primordialarmorrune"},
         "display": {
-            "gui": {"rotation": [-161.94, -34.26, -38.54], "translation": [0.28, -0.26, -0.31], "scale": [1.1562, 1.3489, 1.1562]},
-            "ground": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.375, 0.4375, 0.375]},
-            "fixed": {"rotation": [-161.94, -34.26, -38.54], "translation": [0.28, -0.26, -0.31], "scale": [1.1562, 1.3489, 1.1562]},
-            "thirdperson_righthand": {"rotation": [0, -90, 90], "translation": [0, -2, 5.6], "scale": [1, 1, 1]},
-            "thirdperson_lefthand": {"rotation": [0, -90, 90], "translation": [0, -2, 5.6], "scale": [1, 1, 1]},
+            "gui": {"rotation": [-166.9, 53.96, -17.95], "translation": [-0.15, 6.77, -0.14], "scale": [1.875, 2.1875, 1.875]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.75, 0.875, 0.75]},
+            "fixed": {"rotation": [-13.1, -53.96, 162.05], "translation": [0.15, 6.77, 0.14], "scale": [1.875, 2.1875, 1.875]},
+            "thirdperson_righthand": {"rotation": [0, -90, 90], "translation": [0.0225, -2.018, 3.5608], "scale": [1.005, 1.005, 1.005]},
+            "thirdperson_lefthand": {"rotation": [0, -90, 90], "translation": [0.0225, -2.018, 3.5608], "scale": [-1.005, 1.005, 1.005]},
         },
     })
     ctx.write(ctx.ASSETS / "items" / "primordial_gauntlet.json", {"model": {

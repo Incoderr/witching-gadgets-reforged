@@ -102,7 +102,7 @@ public final class GauntletHandRenderer {
         poseStack.popPose();
     }
 
-    private static void submitNode(ItemStack stack, PoseStack poseStack, MultiBufferSource buffers, int ticks) {
+    static void submitNode(ItemStack stack, PoseStack poseStack, MultiBufferSource buffers, int ticks) {
         StoredNode node = PrimordialFeature.GAUNTLET_NODE.get(stack);
         if (node == null) {
             return;

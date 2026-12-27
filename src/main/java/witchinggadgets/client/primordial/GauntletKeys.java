@@ -21,6 +21,8 @@ import witchinggadgets.WitchingGadgets;
 import witchinggadgets.client.WgClientConfig;
 import witchinggadgets.client.platform.WgClientNetwork;
 import witchinggadgets.client.platform.WgGuiBlit;
+import witchinggadgets.gems.GemCut;
+import witchinggadgets.gems.InfusedGemItem;
 import witchinggadgets.primordial.GauntletPayload;
 import witchinggadgets.primordial.PrimordialGauntletItem;
 
@@ -29,6 +31,9 @@ public final class GauntletKeys {
     public static final KeyMapping SELECT_KEY = new KeyMapping("key.witchinggadgets.gauntlet", InputConstants.KEY_V, KeyMapping.CATEGORY_GAMEPLAY);
     private static final ResourceLocation RADIAL = WitchingGadgets.id("textures/gui/gauntletradial0.png");
     private static final ResourceLocation RADIAL_SPIN = WitchingGadgets.id("textures/gui/gauntletradial1.png");
+    private static final ResourceLocation GEM_OVAL = WitchingGadgets.id("textures/item/infusedgem_oval.png");
+    private static final ResourceLocation GEM_POINT = WitchingGadgets.id("textures/item/infusedgem_point.png");
+    private static final int DIMMED = 0x70000000;
     private static final int[] GEM_X = {-54, 13, -76, -22, 35};
     private static final int[] GEM_Y = {-64, -64, -6, 36, -6};
 
@@ -161,8 +166,11 @@ public final class GauntletKeys {
                 int y = (int) (GEM_Y[gem] / 256.0F * rad * 2);
                 graphics.renderItem(stack, x, y);
                 if (selected != gem) {
-                    graphics.fill(x - 2, y - 2, x + 18, y + 18, 0x40000000);
-                    graphics.fill(x - 2, y - 2, x + 18, y + 18, 0x40000000);
+                    ResourceLocation texture = InfusedGemItem.cut(stack) == GemCut.OVAL ? GEM_OVAL : GEM_POINT;
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0.0F, 0.0F, 200.0F);
+                    WgGuiBlit.tinted(graphics, texture, x, y, 16, 16, 0, 0, 16, 16, 16, 16, DIMMED);
+                    graphics.pose().popPose();
                 }
             }
         }
