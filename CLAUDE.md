@@ -17,7 +17,7 @@ This file describes how to develop and port the mod. Phase status, test counts, 
 
 ## Environment
 
-- Mod `witchinggadgets`, package `witchinggadgets`, asset namespace `witchinggadgets`, archive `witching-gadgets-reforged`, version 1.0.
+- Mod `witchinggadgets`, package `witchinggadgets`, asset namespace `witchinggadgets`, archive `witching-gadgets-reforged`, version 1.0.1.
 - MC 26.3, NeoForge 26.3.0.57-beta, ModDevGradle 2.0.148, JEI 31.9.0.58, REI 26.3.824 (dev runs use JEI, REI with `-Precipe_viewer=rei` like the base), TerraBlender 26.3-26.3.0.0.9, Java 25. Versions in `gradle.properties` match the base.
 - Python 3, `tools/` scripts have no external dependencies.
 - The base is included as a composite build: `includeBuild("../thaumcraft-4-reforged")` in `settings.gradle`, dependency `implementation "thaumcraft:thaumcraft-4-reforged:1.0"`. The base repository must sit next to this one. The base is not edited from the addon.

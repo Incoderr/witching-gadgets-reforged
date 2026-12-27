@@ -16,7 +16,7 @@ All research and content of Witching Gadgets 1.1.10 is ported, except content th
 
 Versions match the base mod:
 
-- Mod `1.0`
+- Mod `1.0.1`
 - [Thaumcraft 4: Reforged](https://github.com/notlikethiss/thaumcraft-4-reforged) `1.1.3`
 - Minecraft `26.3`
 - NeoForge `26.3.0.57-beta`
@@ -49,7 +49,7 @@ GitHub Actions builds pushes to `main` and `mc/**` and can also be started manua
 
 The workflow checks out Thaumcraft 4: Reforged alongside the addon, using the matching `mc/**` branch for Minecraft branches and `main` otherwise. Java, Minecraft and mod versions are read from `gradle.properties`.
 
-After the seam check and Gradle build pass, the workflow moves the tag `mc-<Minecraft version>` (currently `mc-26.3`) to the built commit, updates the release `Minecraft 26.3` with the addon JAR and uses the latest commit as release notes. Releases from `main` are marked as latest. This follows the release process used by Thaumcraft 4: Reforged.
+After the seam check and Gradle build pass, the workflow moves the tag `mc-<Minecraft version>` (currently `mc-26.3`) to the built commit, updates the release `26.3` with the addon JAR and uses the latest commit as release notes. Releases from `main` are marked as latest. This follows the release process used by Thaumcraft 4: Reforged.
 
 ## Project layout
 
